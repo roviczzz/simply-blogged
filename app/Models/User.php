@@ -24,7 +24,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        return $this->hasVerifiedEmail();
     }
 
     public function getFilamentAvatarUrl(): ?string
