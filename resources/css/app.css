@@ -17,12 +17,28 @@
         @apply mt-6;
     }
 
+    .post-content h1 {
+        @apply mt-12 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white;
+    }
+
     .post-content h2 {
         @apply mt-12 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white;
     }
 
     .post-content h3 {
         @apply mt-8 text-xl font-semibold text-zinc-900 dark:text-white;
+    }
+
+    .post-content h4 {
+        @apply mt-6 text-lg font-semibold text-zinc-900 dark:text-white;
+    }
+
+    .post-content h5 {
+        @apply mt-6 text-base font-semibold text-zinc-900 dark:text-white;
+    }
+
+    .post-content h6 {
+        @apply mt-6 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400;
     }
 
     .post-content a {

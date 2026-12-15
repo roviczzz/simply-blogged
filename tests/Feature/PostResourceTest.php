@@ -8,6 +8,7 @@ use App\Filament\Resources\Posts\Pages\ListPosts;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
+use Filament\Forms\Components\RichEditor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -378,14 +379,33 @@ class PostResourceTest extends TestCase
         $this->assertEmpty(Storage::disk('public')->allFiles('attachments'));
     }
 
-    public function test_post_body_markdown_editor_attachment_configuration(): void
+    public function test_post_body_rich_editor_attachment_and_toolbar_configuration(): void
     {
         $test = Livewire::test(CreatePost::class);
         $bodyComponent = $test->instance()->getSchema('form')->getComponent('body');
 
-        $this->assertNotNull($bodyComponent);
+        $this->assertInstanceOf(RichEditor::class, $bodyComponent);
         $this->assertSame('attachments', $bodyComponent->getFileAttachmentsDirectory());
         $this->assertSame(10240, $bodyComponent->getFileAttachmentsMaxSize());
         $this->assertSame(['image/jpeg', 'image/png', 'image/webp'], $bodyComponent->getFileAttachmentsAcceptedFileTypes());
+
+        $toolbarButtons = collect($bodyComponent->getToolbarButtons())->flatten()->all();
+        $this->assertContains('horizontalRule', $toolbarButtons);
+        $this->assertContains('h1', $toolbarButtons);
+
+        $tools = $bodyComponent->getTools();
+
+        foreach (['h1', 'h2', 'h3'] as $headingToolName) {
+            $tool = $tools[$headingToolName] ?? null;
+            $this->assertNotNull($tool);
+            $this->assertStringContainsString('tr.split', (string) $tool->getJsHandler());
+            $this->assertStringContainsString('tr.setBlockType', (string) $tool->getJsHandler());
+            $this->assertStringContainsString('hardBreak', (string) $tool->getJsHandler());
+        }
+
+        $enterHandler = $bodyComponent->getExtraInputAttributes()['x-on:keydown.enter.capture'] ?? null;
+        $this->assertIsString($enterHandler);
+        $this->assertStringContainsString('tr.removeMark', $enterHandler);
+        $this->assertStringContainsString('tr.setStoredMarks([])', $enterHandler);
     }
 }

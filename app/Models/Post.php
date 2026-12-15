@@ -75,12 +75,24 @@ class Post extends Model
             ->where('published_at', '<=', now());
     }
 
-    protected function bodyHtml(): Attribute
+    public static function formatBodyAsHtml(string $body): string
     {
-        return Attribute::get(fn (): string => Str::markdown($this->body, [
+        if (preg_match('/^\s*<(?:p|h[1-6]|ul|ol|blockquote|pre|hr|table|div|figure|img)\b/i', $body) === 1) {
+            return Str::sanitizeHtml($body);
+        }
+
+        return Str::markdown($body, [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,
-        ]));
+            'renderer' => [
+                'soft_break' => "<br />\n",
+            ],
+        ]);
+    }
+
+    protected function bodyHtml(): Attribute
+    {
+        return Attribute::get(fn (): string => static::formatBodyAsHtml($this->body));
     }
 
     protected function coverImageUrl(): Attribute
@@ -92,9 +104,21 @@ class Post extends Model
 
     protected function summary(): Attribute
     {
-        return Attribute::get(fn (): string => filled($this->excerpt)
-            ? $this->excerpt
-            : Str::limit(trim(strip_tags($this->body_html)), 200));
+        return Attribute::get(function (): string {
+            if (filled($this->excerpt)) {
+                return $this->excerpt;
+            }
+
+            $spacedHtml = (string) preg_replace(
+                '/<(?:\/(?:p|div|h[1-6]|li|blockquote|pre|tr|td|th)|br\s*\/?)>/i',
+                ' ',
+                $this->body_html,
+            );
+            $plainText = html_entity_decode(strip_tags($spacedHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $normalized = trim((string) preg_replace('/\s+/u', ' ', $plainText));
+
+            return Str::limit($normalized, 200);
+        });
     }
 
     protected function readingTime(): Attribute
