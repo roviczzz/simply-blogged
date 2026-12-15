@@ -5,191 +5,152 @@
 <h1 align="center">Simply Blogged</h1>
 
 <p align="center">
-  A modern, minimalist content publishing platform and blog engine built with Laravel and Filament.
+  A blog engine built with Laravel 13 and Filament 5.
 </p>
 
 ---
 
 ## Overview
 
-**Simply Blogged** is a performance-focused publishing platform engineered to provide an elegant, distraction-free reading experience alongside a seamless editorial workflow. Crafted with a typography-first design, it allows authors to compose articles using Markdown, automatically optimizes media into modern formats, and syndicates posts via an integrated RSS feed.
+Simply Blogged is a blog application with a public reading interface and a Filament admin panel. Authors write posts in a WYSIWYG rich text editor, upload images that convert to WebP automatically, organize posts with tags, schedule publication dates, and syndicate articles through an RSS feed.
 
-A dedicated administrative back-office powered by Filament enables effortless article authoring, category and taxonomy management, scheduled publishing, and metadata control.
+## Features
 
----
+- Light and dark reading themes styled with Tailwind CSS v4.
+- Filament 5 admin panel for posts, tags, and author profile photos.
+- Rich text editor with headings (`h1` through `h3`), horizontal dividers, code blocks, lists, tables, and image attachments, plus backwards compatibility for legacy Markdown posts.
+- Prism.js syntax highlighting on post pages.
+- Automatic WebP conversion on upload for cover images and inline post attachments, plus a `posts:convert-covers-to-webp` Artisan command for bulk conversion.
+- RSS feed at `/feed`, Open Graph and Twitter card metadata, canonical URLs, and reading time estimates.
 
-## Key Features
+## Tech stack
 
-- **Typography-First Reader Experience:** Clean, responsive design supporting both light and dark themes.
-- **Filament Admin Panel:** Intuitive administration interface for creating, editing, and organizing posts and tags.
-- **Markdown & Code Highlighting:** Rich Markdown rendering with integrated Prism.js syntax highlighting for developer-centric content.
-- **Automated Image Optimization:** Automatic on-upload conversion of cover images to modern WebP format, preserving storage and bandwidth.
-- **Content Syndication:** Built-in RSS feed generation (`/feed`) for syndication readers.
-- **SEO & Social Sharing:** Automatic Open Graph and Twitter card meta tag generation, canonical URLs, and estimated reading times.
-- **CLI Utility:** Dedicated Artisan command (`posts:convert-covers-to-webp`) to bulk-convert existing cover images to WebP with dry-run support.
+- [Laravel 13](https://laravel.com/) on PHP 8.3+
+- [Filament 5](https://filamentphp.com/)
+- Blade components and [Tailwind CSS v4](https://tailwindcss.com/)
+- [Vite](https://vitejs.dev/)
+- [Prism.js](https://prismjs.com/)
+- [PHPUnit](https://phpunit.de/)
 
----
-
-## Tech Stack
-
-- **Framework:** [Laravel 13](https://laravel.com/)
-- **Language:** [PHP 8.3+](https://www.php.net/)
-- **Admin Panel & CMS:** [Filament 5](https://filamentphp.com/)
-- **Frontend & Styling:** Blade Components & [Tailwind CSS v4](https://tailwindcss.com/)
-- **Build Tooling:** [Vite](https://vitejs.dev/)
-- **Syntax Highlighting:** [Prism.js](https://prismjs.com/)
-- **Testing:** [PHPUnit](https://phpunit.de/)
-
----
-
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- PHP >= 8.3 with SQLite, GD/Imagick, and standard Laravel extensions enabled
+- PHP 8.3 or newer with SQLite, GD or Imagick, and standard Laravel extensions
 - Composer
-- Node.js (v18+) & npm
+- Node.js 18+ and npm
 
-### Automated Setup
+### Automated setup
 
-You can run the built-in setup script to install dependencies, generate application keys, and build assets:
+Run the setup script to install dependencies, generate an application key, run migrations, and build assets:
 
 ```bash
 composer run setup
 ```
 
-### Manual Installation
+### Manual installation
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/simply-blogged.git
-   cd simply-blogged
-   ```
+1. Clone the repository:
 
-2. **Install PHP and Node dependencies:**
-   ```bash
-   composer install
-   npm install
-   ```
+```bash
+git clone https://github.com/roviczzz/simply-blogged.git
+cd simply-blogged
+```
 
-3. **Configure the environment:**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+2. Install PHP and Node dependencies:
 
-4. **Prepare the database and storage:**
-   ```bash
-   touch database/database.sqlite
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
+```bash
+composer install
+npm install
+```
 
-5. **Build frontend assets:**
-   ```bash
-   npm run build
-   ```
+3. Configure the environment:
 
----
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+4. Prepare the database and storage:
+
+```bash
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan storage:link
+```
+
+5. Build frontend assets:
+
+```bash
+npm run build
+```
 
 ## Development
 
-Start both the PHP development server and Vite asset watcher concurrently:
+Start the PHP server and Vite watcher together:
 
 ```bash
 composer run dev
 ```
 
-Visit the application at:
-- **Public Blog:** [http://localhost:8000](http://localhost:8000)
-- **Admin Panel:** [http://localhost:8000/admin](http://localhost:8000/admin)
+Open the public blog at `http://localhost:8000` and the admin panel at `http://localhost:8000/admin`.
 
-### Default Admin Credentials
+### Default admin credentials
 
-When the database is seeded (`AdminUserSeeder`), a default administrative account is provisioned:
+`AdminUserSeeder` creates a default admin account:
 
-- **Email:** `admin@example.com` (configurable via `ADMIN_EMAIL` in `.env`)
-- **Password:** `password` (configurable via `ADMIN_PASSWORD` in `.env`)
+- Email: `admin@example.com` (set `ADMIN_EMAIL` in `.env` to override)
+- Password: `password` (set `ADMIN_PASSWORD` in `.env` to override)
 
-> *Note: In production environments, `ADMIN_PASSWORD` must be explicitly set to a secure value.*
+Set a strong `ADMIN_PASSWORD` in production.
 
----
+## Artisan commands
 
-## Artisan Commands
-
-### Convert Existing Cover Images to WebP
-
-Bulk converts legacy cover images to WebP format:
+Convert existing cover images to WebP:
 
 ```bash
-# Preview changes without modifying files or database records
 php artisan posts:convert-covers-to-webp --dry-run
-
-# Run the conversion
 php artisan posts:convert-covers-to-webp
 ```
 
----
-
-## Testing & Quality
+## Testing and formatting
 
 Run the test suite:
 
 ```bash
 composer test
-# or
-php artisan test
 ```
 
-Format code according to Laravel standards:
+Format PHP files with Laravel Pint:
 
 ```bash
-vendor/bin/pint --format agent
+vendor/bin/pint
 ```
 
----
+## CI and keep-alive workflows
 
-## CI/CD & Automation
+GitHub Actions workflows live in `.github/workflows/`:
 
-The repository includes GitHub Actions workflows configured in `.github/workflows/`:
+- `ci.yml` runs on pushes and pull requests to `main` or `master`. It checks code style with Pint, builds frontend assets with Node 22, and runs PHPUnit on PHP 8.4 against SQLite.
+- `keep-alive-render.yml` runs every 14 minutes and sends a GET request to `${RENDER_URL}/up`.
+- `wake-up-supabase.yml` runs daily at 06:00 UTC and probes the Supabase REST and Auth health endpoints.
 
-1. **Continuous Integration (`ci.yml`)**:
-   - Triggers automatically on `push` and `pull_request` targeting `main` or `master`, and on manual dispatch (`workflow_dispatch`).
-   - Runs on PHP 8.4 with required extensions (`gd`, `pdo_sqlite`, `intl`, `exif`, `zip`).
-   - Executes Laravel Pint style validation (`vendor/bin/pint --test`).
-   - Compiles frontend assets with Node 22 (`npm ci && npm run build`).
-   - Executes the complete PHPUnit test suite against an in-memory SQLite database.
+### Required repository secrets
 
-2. **Render Web Service Keep-Alive (`keep-alive-render.yml`)**:
-   - Runs every 14 minutes (`*/14 * * * *`) and on manual dispatch (`workflow_dispatch`).
-   - Sends an HTTP GET request to `${RENDER_URL}/up` with a 90-second timeout to prevent Render free-tier instances from spinning down due to inactivity.
-
-3. **Supabase Keep-Alive (`wake-up-supabase.yml`)**:
-   - Runs daily at 06:00 UTC (`0 6 * * *`) and on manual dispatch (`workflow_dispatch`).
-   - Probes both REST API (`/rest/v1/{table}?select=*&limit=1`) and Auth API (`/auth/v1/health`) to prevent Supabase free-tier project pausing after 7 days of inactivity.
-
-### Required Repository Secrets
-
-Configure the following secrets in GitHub under **Settings > Secrets and variables > Actions**:
+Configure these secrets in GitHub under Settings, Secrets and variables, Actions:
 
 | Secret | Description | Required | Default |
 | --- | --- | --- | --- |
-| `RENDER_URL` | Full base URL of your Render service (e.g., `https://simply-blogged.onrender.com`) | Yes (for Render keep-alive) | — |
-| `SUPABASE_URL` | Supabase project URL (e.g., `https://xyzcompany.supabase.co`) | Yes (for single-project Supabase probe) | — |
-| `SUPABASE_ANON_KEY` | Supabase public anonymous API key | Yes (for single-project Supabase probe) | — |
-| `SUPABASE_TABLE` | Database table to query during the REST probe | No | `posts` |
-| `SUPABASE_PROJECTS_JSON` | JSON array of Supabase projects: `[{"url": "https://...", "anon_key": "...", "table": "posts"}]` | No (alternative for multi-project keep-alive) | — |
+| `RENDER_URL` | Base URL of your Render service | Yes (Render keep-alive) | None |
+| `SUPABASE_URL` | Supabase project URL | Yes (single-project probe) | None |
+| `SUPABASE_ANON_KEY` | Supabase public anonymous API key | Yes (single-project probe) | None |
+| `SUPABASE_TABLE` | Table to query during the REST probe | No | `posts` |
+| `SUPABASE_PROJECTS_JSON` | JSON array of Supabase projects for multi-project probing | No | None |
 
-### Maintenance & Private Repository Considerations
+## Changelog
 
-- **GitHub Actions Minutes**: Private repositories include 2,000 free runner minutes per month. A 14-minute cron schedule consumes approximately 3,000 minutes monthly (since GitHub rounds each job execution up to the nearest whole minute). If your repository is private and minutes are constrained, consider:
-  - Adjusting the Render cron schedule in `.github/workflows/keep-alive-render.yml` to a longer interval.
-  - Making the repository public (which has unlimited Actions minutes).
-  - Using an external free uptime monitoring service (such as [cron-job.org](https://cron-job.org) or [UptimeRobot](https://uptimerobot.com)) pointing to `<your-render-url>/up`.
-- **Manual Verification**: All workflows support `workflow_dispatch`, allowing you to trigger runs on demand from the GitHub Actions tab to verify credentials and endpoint availability.
-
----
+See [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## License
 
-This project is open-sourced software licensed under the [MIT license](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
